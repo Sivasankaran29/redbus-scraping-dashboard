@@ -1,16 +1,22 @@
 import streamlit as st
 import pandas as pd
+import os
 import mysql.connector
+
+
+def get_connection():
+    """Read DB credentials from environment variables (never hard-code them)."""
+    return mysql.connector.connect(
+        host=os.environ.get("DB_HOST", "127.0.0.1"),
+        user=os.environ["DB_USER"],
+        password=os.environ["DB_PASSWORD"],
+        database=os.environ.get("DB_NAME", "redbus"),
+        auth_plugin="mysql_native_password",
+    )
 
 # Function to fetch distinct route names from MySQL
 def get_route_names():
-    conn = mysql.connector.connect(
-        host="127.0.0.1",
-        user="root",
-        password="Knkjs@29",
-        database="redbus",
-        auth_plugin='mysql_native_password'
-    )
+    conn = get_connection()
     cursor = conn.cursor()
     cursor.execute("SELECT DISTINCT route_name FROM redbus")  # Assuming 'route_name' is the column name
     names = [row[0] for row in cursor.fetchall()]
@@ -22,13 +28,7 @@ def get_route_names():
 def fetch_data(bus_type=None, route_name=None, price_min=None, price_max=None, rating=None, seats_available=None):
     try:
         # Connect to your MySQL database
-        db_connection = mysql.connector.connect(
-            host="127.0.0.1",
-            user="root",
-            password="Knkjs@29",
-            database="redbus",
-            auth_plugin='mysql_native_password'
-        )
+        db_connection = get_connection()
 
         # Define the SQL query
         query = "SELECT ID, busname, bustype, route_name, route_link, departing_time, duration, reaching_time, price, rating, seats_available FROM redbus WHERE 1=1"
